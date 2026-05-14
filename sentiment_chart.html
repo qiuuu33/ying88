@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长城汽车抄袭事件 · 舆情热度时间线</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #ffffff;
+    color: #2c2c2a;
+    padding: 28px 32px 36px;
+  }
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 17px; font-weight: 500; color: #2c2c2a; margin-bottom: 5px; }
+  .header p { font-size: 13px; color: #5f5e5a; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    margin-bottom: 16px; font-size: 12px; color: #5f5e5a;
+    align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .line-swatch { width: 24px; height: 3px; border-radius: 2px; background: #D85A30; display: inline-block; }
+  .chart-wrap { position: relative; width: 100%; height: 420px; }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .metric {
+    background: #f5f5f2;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .metric .label { font-size: 12px; color: #888780; margin-bottom: 4px; }
+  .metric .value { font-size: 15px; font-weight: 500; color: #2c2c2a; }
+  .metric .sub { font-size: 12px; color: #888780; margin-top: 3px; }
+  @media (max-width: 600px) {
+    body { padding: 16px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>长城汽车抄袭事件 · 舆情热度全时间线</h1>
+  <p>2026年3月5日–3月7日 &nbsp;微博热搜热度趋势与关键事件标注</p>
+</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="line-swatch"></span>微博热度</span>
+  <span class="legend-item"><span class="dot" style="background:#A32D2D;"></span>关键事件节点</span>
+  <span class="legend-item"><span class="dot" style="background:#185FA5;"></span>热度峰值</span>
+</div>
+
+<div class="chart-wrap">
+  <canvas id="sentimentChart" role="img" aria-label="长城汽车魏建军代言海报抄袭舆情热度折线图，展示3月5日至3月7日热度峰值与关键事件">热度时间线图表</canvas>
+</div>
+
+<div class="metrics">
+  <div class="metric">
+    <div class="label">事件起始</div>
+    <div class="value">3月5日</div>
+    <div class="sub">官宣代言 → 抄袭质疑</div>
+  </div>
+  <div class="metric">
+    <div class="label">最高热度</div>
+    <div class="value" style="color:#A32D2D;">约 1,059k</div>
+    <div class="sub">3月6日晚 魏建军道歉视频</div>
+  </div>
+  <div class="metric">
+    <div class="label">热度持续</div>
+    <div class="value">约 60 小时</div>
+    <div class="sub">从官宣到舆情平息</div>
+  </div>
+  <div class="metric">
+    <div class="label">热度峰值数</div>
+    <div class="value">3 次</div>
+    <div class="sub">官宣 / 质疑 / 道歉各一波</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const labels = [
+  "3/5 11时","3/5 12时","3/5 13时","3/5 14时","3/5 15时","3/5 16时","3/5 17时","3/5 18时","3/5 20时","3/5 22时",
+  "3/6 0时","3/6 2时","3/6 6时","3/6 10时","3/6 14时","3/6 18时","3/6 20时","3/6 21时","3/6 22时","3/6 23时",
+  "3/7 0时","3/7 1时","3/7 2时","3/7 6时","3/7 10时","3/7 13时","3/7 14时","3/7 15时","3/7 17时","3/7 18时","3/7 19时"
+];
+
+const dataValues = [
+  90, 200, 750, 720, 680, 600, 550, 480, 380, 280,
+  220, 180, 150, 160, 180, 200, 550, 920, 820, 1020,
+  760, 600, 450, 360, 300, 145, 790, 280, 720, 800, 270
+];
+
+const keyEvents = [
+  { idx: 1,  label: ['官宣魏建军', '代言V9X'],      color: '#185FA5' },
+  { idx: 2,  label: ['摄影师发文', '指控抄袭'],      color: '#A32D2D' },
+  { idx: 17, label: ['魏建军发视频', '公开认错道歉'], color: '#A32D2D' },
+  { idx: 22, label: ['CEO赵永坡', '发文致歉'],       color: '#854F0B' },
+  { idx: 25, label: ['涉事海报', '全面下架'],         color: '#3B6D11' },
+  { idx: 29, label: ['舆情高位', '后续持续'],         color: '#185FA5' },
+];
+
+const peakIndices = [2, 19, 29];
+const eventIndices = [1, 17, 22, 25];
+
+const pointBg = dataValues.map((_, i) => {
+  if (peakIndices.includes(i)) return '#185FA5';
+  if (eventIndices.includes(i)) return '#A32D2D';
+  return 'rgba(216,90,48,0.5)';
+});
+const pointRadius = dataValues.map((_, i) =>
+  peakIndices.includes(i) || eventIndices.includes(i) ? 7 : 2
+);
+
+const eventAnnotationsPlugin = {
+  id: 'eventAnnotations',
+  afterDraw(chart) {
+    const { ctx, chartArea: { top }, scales: { x, y } } = chart;
+    ctx.save();
+    keyEvents.forEach(ev => {
+      const xPos = x.getPixelForValue(ev.idx);
+      const yPos = y.getPixelForValue(dataValues[ev.idx]);
+      const above = yPos > top + 90;
+      const baseY = above ? yPos - 60 : yPos + 60;
+
+      ctx.strokeStyle = ev.color;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(xPos, yPos - (above ? 9 : -9));
+      ctx.lineTo(xPos, baseY + (above ? 18 : -18));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = ev.color;
+      ctx.font = '500 11px -apple-system, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ev.label.forEach((line, li) => {
+        ctx.fillText(line, xPos, baseY + li * 14);
+      });
+    });
+    ctx.restore();
+  }
+};
+
+new Chart(document.getElementById('sentimentChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      label: '热度(k)',
+      data: dataValues,
+      borderColor: '#D85A30',
+      borderWidth: 2.5,
+      tension: 0.38,
+      fill: true,
+      backgroundColor: 'rgba(216,90,48,0.07)',
+      pointBackgroundColor: pointBg,
+      pointBorderColor: pointBg,
+      pointRadius,
+      pointHoverRadius: 9,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#fff',
+        borderColor: 'rgba(0,0,0,0.1)',
+        borderWidth: 1,
+        titleColor: '#2c2c2a',
+        bodyColor: '#5f5e5a',
+        padding: 10,
+        callbacks: {
+          label: (ctx) => `热度：${ctx.parsed.y}k`
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 10,
+          maxRotation: 30,
+          font: { size: 11 },
+          color: '#888780'
+        },
+        grid: { color: 'rgba(0,0,0,0.05)' }
+      },
+      y: {
+        min: 0,
+        max: 1150,
+        ticks: {
+          callback: v => v + 'k',
+          font: { size: 11 },
+          color: '#888780',
+          stepSize: 200
+        },
+        grid: { color: 'rgba(0,0,0,0.06)' },
+        title: {
+          display: true,
+          text: '热度（k）',
+          font: { size: 11 },
+          color: '#888780'
+        }
+      }
+    }
+  },
+  plugins: [eventAnnotationsPlugin]
+});
+</script>
+</body>
+</html>
